@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: gold-auto-analysis
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: MARKET_DATA_PROVIDER
+        value: mt5
+      - key: SYMBOL
+        value: XAU/USD
+      - key: PRIMARY_INTERVAL
+        value: 5min
+      - key: CLIENT_ORIGIN
+        value: "*"
+      - key: MT5_PUSH_TOKEN
+        generateValue: true

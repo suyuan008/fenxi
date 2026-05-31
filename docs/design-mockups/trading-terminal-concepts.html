@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trading Terminal Concepts</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: #05070a;
+        color: #eaf0f6;
+        font-family:
+          "Microsoft YaHei", "PingFang SC", "Noto Sans SC", Arial, sans-serif;
+      }
+
+      .stack {
+        display: grid;
+        gap: 44px;
+        padding: 44px;
+      }
+
+      .artboard {
+        width: 1440px;
+        height: 900px;
+        overflow: hidden;
+        border: 1px solid rgba(130, 151, 173, 0.22);
+        background: var(--bg);
+        position: relative;
+      }
+
+      .artboard::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+          linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+        background-size: 32px 32px;
+        mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), transparent 80%);
+      }
+
+      .page {
+        position: relative;
+        z-index: 1;
+        height: 100%;
+        padding: 26px;
+      }
+
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        height: 76px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .mark {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel-strong);
+        color: var(--accent);
+        font-weight: 800;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: 24px;
+        line-height: 1;
+      }
+
+      .subtitle {
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .ticker {
+        display: flex;
+        gap: 8px;
+      }
+
+      .pill {
+        display: inline-flex;
+        min-height: 34px;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: var(--panel);
+        padding: 0 12px;
+        color: var(--soft);
+        font-size: 12px;
+      }
+
+      .pill strong {
+        color: #ffffff;
+        font-size: 13px;
+      }
+
+      .green {
+        color: var(--green);
+      }
+
+      .red {
+        color: var(--red);
+      }
+
+      .gold {
+        color: var(--accent);
+      }
+
+      .grid {
+        display: grid;
+        gap: 14px;
+        height: calc(100% - 90px);
+      }
+
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.24);
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line-soft);
+      }
+
+      .panel-head h2 {
+        font-size: 15px;
+      }
+
+      .panel-head span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .metric-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        padding: 12px 16px;
+      }
+
+      .metric {
+        border: 1px solid var(--line-soft);
+        border-radius: 7px;
+        background: var(--panel-strong);
+        padding: 11px 12px;
+      }
+
+      .metric span {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        text-transform: uppercase;
+      }
+
+      .metric strong {
+        display: block;
+        margin-top: 5px;
+        font-size: 20px;
+      }
+
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .chart {
+        height: 430px;
+        padding: 0 10px 10px;
+      }
+
+      .brief {
+        padding: 16px;
+      }
+
+      .brief h3 {
+        margin-bottom: 10px;
+        color: var(--accent);
+        font-size: 14px;
+      }
+
+      .brief p {
+        color: #d9e2ec;
+        font-size: 14px;
+        line-height: 1.65;
+      }
+
+      .levels {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .level {
+        border: 1px solid var(--line-soft);
+        border-radius: 7px;
+        background: var(--panel-strong);
+        padding: 12px;
+      }
+
+      .level span {
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .level strong {
+        display: block;
+        margin-top: 6px;
+        font-size: 18px;
+      }
+
+      .signals {
+        display: grid;
+        gap: 10px;
+        padding: 14px;
+      }
+
+      .signal {
+        border: 1px solid var(--line-soft);
+        border-left: 3px solid var(--accent);
+        border-radius: 7px;
+        background: var(--panel-strong);
+        padding: 12px;
+      }
+
+      .signal strong {
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+      }
+
+      .signal p {
+        margin-top: 8px;
+        color: var(--soft);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .concept-a {
+        --bg: #070a0d;
+        --panel: rgba(12, 17, 23, 0.96);
+        --panel-strong: #101821;
+        --line: #263445;
+        --line-soft: #1a2633;
+        --muted: #8999a9;
+        --soft: #c3ced9;
+        --accent: #d6a94f;
+        --green: #39c98a;
+        --red: #ef6b73;
+      }
+
+      .concept-a .grid {
+        grid-template-columns: 1fr 336px;
+        grid-template-rows: auto 1fr;
+      }
+
+      .concept-a .main {
+        display: grid;
+        grid-template-rows: auto auto 1fr;
+        grid-row: 1 / span 2;
+      }
+
+      .concept-b {
+        --bg: radial-gradient(circle at 18% 12%, rgba(210, 168, 82, 0.11), transparent 28%),
+          linear-gradient(135deg, #060709, #101318 52%, #07080a);
+        --panel: rgba(19, 21, 25, 0.74);
+        --panel-strong: rgba(255, 255, 255, 0.055);
+        --line: rgba(218, 189, 130, 0.22);
+        --line-soft: rgba(218, 189, 130, 0.13);
+        --muted: #a7a195;
+        --soft: #d9d1c3;
+        --accent: #dcb866;
+        --green: #68d8a4;
+        --red: #ff7c7c;
+      }
+
+      .concept-b .grid {
+        grid-template-columns: 280px 1fr 330px;
+        grid-template-rows: 1fr 190px;
+      }
+
+      .concept-b .chart-panel {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+      }
+
+      .concept-c {
+        --bg: linear-gradient(180deg, #f4f5f7, #e9edf1);
+        --panel: rgba(255, 255, 255, 0.86);
+        --panel-strong: #f6f8fa;
+        --line: #cfd8e3;
+        --line-soft: #dfe6ed;
+        --muted: #6b7785;
+        --soft: #344050;
+        --accent: #b8892d;
+        --green: #138a60;
+        --red: #bf3e4d;
+        color: #121820;
+      }
+
+      .concept-c::before {
+        opacity: 0.45;
+        filter: invert(1);
+      }
+
+      .concept-c .grid {
+        grid-template-columns: 420px 1fr;
+        grid-template-rows: 1fr 230px;
+      }
+
+      .concept-c .chart-panel {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+      }
+
+      .concept-c .panel {
+        box-shadow: 0 18px 45px rgba(22, 32, 45, 0.12);
+      }
+
+      .concept-c h1,
+      .concept-c .metric strong,
+      .concept-c .panel-head h2,
+      .concept-c .level strong {
+        color: #101722;
+      }
+
+      .concept-c .brief p {
+        color: #344050;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stack">
+      <section class="artboard concept-a" data-name="institutional">
+        <div class="page">
+          <div class="top">
+            <div class="brand">
+              <div class="mark">AU</div>
+              <div>
+                <h1>机构级黄金交易驾驶舱</h1>
+                <p class="subtitle">XAU/USD · MT5 LIVE · 5 MINUTE STRATEGY VIEW</p>
+              </div>
+            </div>
+            <div class="ticker">
+              <div class="pill"><span>最新</span><strong>4540.38</strong><span class="red">-0.42%</span></div>
+              <div class="pill"><span>MA30</span><strong>4550.11</strong></div>
+              <div class="pill"><span>ATR</span><strong>3.14</strong></div>
+              <div class="pill"><span>连接</span><strong class="green">实时</strong></div>
+            </div>
+          </div>
+          <div class="grid">
+            <div class="panel main">
+              <div class="panel-head"><h2>实时行情结构</h2><span>MT5 · XAUUSDc · M5</span></div>
+              <div class="metric-row">
+                <div class="metric"><span>Open</span><strong>4539.76</strong></div>
+                <div class="metric"><span>High</span><strong>4541.61</strong></div>
+                <div class="metric"><span>Low</span><strong>4539.41</strong></div>
+                <div class="metric"><span>Close</span><strong>4540.38</strong></div>
+              </div>
+              <div class="chart"><canvas id="chart-a"></canvas></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h2>信号看板</h2><span>2 ACTIVE</span></div>
+              <div class="signals">
+                <div class="signal"><strong>均线空头 <span class="gold">中</span></strong><p>价格低于 MA30，MA30 位于 MA60 下方。</p></div>
+                <div class="signal"><strong>MACD 动能向下 <span class="gold">中</span></strong><p>柱线为负，短线反弹需要确认。</p></div>
+                <div class="signal"><strong>波动正常 <span class="green">低</span></strong><p>ATR 处于可交易区间，等待关键位确认。</p></div>
+              </div>
+            </div>
+            <div class="panel brief">
+              <h3>交易员简报</h3>
+              <p>短线结构偏空，价格收于 4540.38。若跌破 4539.41，空头延续概率提高；若重新站上 4550.11，先暂停追空。</p>
+              <div class="levels">
+                <div class="level"><span>支撑</span><strong>4539.41</strong></div>
+                <div class="level"><span>压力</span><strong>4569.60</strong></div>
+                <div class="level"><span>风险</span><strong class="gold">中</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="artboard concept-b" data-name="luxury">
+        <div class="page">
+          <div class="top">
+            <div class="brand">
+              <div class="mark">X</div>
+              <div>
+                <h1>高净值交易顾问台</h1>
+                <p class="subtitle">PRICE ACTION · SIGNAL QUALITY · EXECUTION NOTES</p>
+              </div>
+            </div>
+            <div class="ticker">
+              <div class="pill"><span>XAU/USD</span><strong>4540.38</strong></div>
+              <div class="pill"><span>趋势</span><strong class="red">偏空</strong></div>
+              <div class="pill"><span>报告</span><strong>已生成</strong></div>
+            </div>
+          </div>
+          <div class="grid">
+            <div class="panel brief">
+              <h3>今日结论</h3>
+              <p>以交易计划为中心，把信号、风险、关键价位集中在左侧，适合做“看一眼就知道该不该动”的工作台。</p>
+              <div class="levels">
+                <div class="level"><span>确认</span><strong>4539.41</strong></div>
+                <div class="level"><span>失效</span><strong>4569.60</strong></div>
+                <div class="level"><span>仓位</span><strong>轻仓</strong></div>
+              </div>
+            </div>
+            <div class="panel chart-panel">
+              <div class="panel-head"><h2>黄金 5 分钟图</h2><span>MA30 / MA60 / Volume</span></div>
+              <div class="chart" style="height: 670px"><canvas id="chart-b"></canvas></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h2>执行清单</h2><span>WAIT</span></div>
+              <div class="signals">
+                <div class="signal"><strong>不追低 <span class="gold">纪律</span></strong><p>靠近确认位后等待收线，不在影线中追单。</p></div>
+                <div class="signal"><strong>反弹观察 <span class="gold">计划</span></strong><p>4550 附近看空头承接是否重新出现。</p></div>
+                <div class="signal"><strong>风险上限 <span class="red">硬约束</span></strong><p>单次风险固定，报告只给方向，不替代风控。</p></div>
+              </div>
+            </div>
+            <div class="panel brief">
+              <h3>市场节奏</h3>
+              <p>适合更“高端私享”的视觉：少量信息、强质感、强调结论与执行。</p>
+            </div>
+            <div class="panel brief">
+              <h3>状态</h3>
+              <p>MT5 实时推送，报告随新 K 线刷新。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="artboard concept-c" data-name="research">
+        <div class="page">
+          <div class="top">
+            <div class="brand">
+              <div class="mark">R</div>
+              <div>
+                <h1>投研级黄金策略工作台</h1>
+                <p class="subtitle">白底深线，适合长时间盯盘和报告阅读</p>
+              </div>
+            </div>
+            <div class="ticker">
+              <div class="pill"><span>实时</span><strong>4540.38</strong></div>
+              <div class="pill"><span>信号</span><strong>偏空</strong></div>
+              <div class="pill"><span>风险</span><strong>中</strong></div>
+            </div>
+          </div>
+          <div class="grid">
+            <div class="panel brief">
+              <h3>交易员报告</h3>
+              <p>把报告作为主角，适合你发图后生成“可读、可复盘、可保存”的分析报告。视觉比黑底轻，信任感更强。</p>
+              <div class="levels">
+                <div class="level"><span>支撑</span><strong>4539.41</strong></div>
+                <div class="level"><span>压力</span><strong>4569.60</strong></div>
+                <div class="level"><span>ATR</span><strong>3.14</strong></div>
+              </div>
+            </div>
+            <div class="panel chart-panel">
+              <div class="panel-head"><h2>价格结构</h2><span>Clean research mode</span></div>
+              <div class="chart" style="height: 670px"><canvas id="chart-c"></canvas></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h2>信号解释</h2><span>READABLE</span></div>
+              <div class="signals">
+                <div class="signal"><strong>均线空头 <span class="gold">中</span></strong><p>当前趋势仍偏弱，反弹需要先过 MA30。</p></div>
+                <div class="signal"><strong>MACD 向下 <span class="gold">中</span></strong><p>动能没有修复前，不急于抄底。</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      function drawChart(id, theme) {
+        const canvas = document.getElementById(id);
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+
+        const w = rect.width;
+        const h = rect.height;
+        const pad = { l: 34, r: 54, t: 24, b: 48 };
+        const plotW = w - pad.l - pad.r;
+        const plotH = h - pad.t - pad.b;
+        const volH = plotH * 0.2;
+        const priceH = plotH - volH - 16;
+        const candles = [];
+        let price = 4567;
+
+        for (let i = 0; i < 84; i++) {
+          const swing = Math.sin(i / 7) * 2.2 + Math.cos(i / 13) * 1.4;
+          const impulse = i < 30 ? -0.55 : i < 55 ? 0.45 : -0.28;
+          const open = price + Math.sin(i * 1.7) * 0.55;
+          const close = open + impulse + swing * 0.18 + Math.sin(i * 2.1) * 0.65;
+          const high = Math.max(open, close) + 0.8 + Math.abs(Math.sin(i)) * 1.6;
+          const low = Math.min(open, close) - 0.8 - Math.abs(Math.cos(i * 0.8)) * 1.5;
+          price = close;
+          candles.push({ open, high, low, close, volume: 260 + Math.abs(close - open) * 130 + (i % 9) * 18 });
+        }
+
+        const min = Math.min(...candles.map((c) => c.low));
+        const max = Math.max(...candles.map((c) => c.high));
+        const xStep = plotW / candles.length;
+        const y = (v) => pad.t + ((max - v) / (max - min)) * priceH;
+        const x = (i) => pad.l + i * xStep + xStep * 0.5;
+
+        ctx.fillStyle = theme.bg;
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = theme.grid;
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 7; i++) {
+          const yy = pad.t + (priceH / 6) * i;
+          ctx.beginPath();
+          ctx.moveTo(pad.l, yy);
+          ctx.lineTo(w - pad.r, yy);
+          ctx.stroke();
+        }
+        for (let i = 0; i < 9; i++) {
+          const xx = pad.l + (plotW / 8) * i;
+          ctx.beginPath();
+          ctx.moveTo(xx, pad.t);
+          ctx.lineTo(xx, h - pad.b);
+          ctx.stroke();
+        }
+
+        function ma(period) {
+          const points = [];
+          let sum = 0;
+          candles.forEach((c, i) => {
+            sum += c.close;
+            if (i >= period) sum -= candles[i - period].close;
+            if (i >= period - 1) points.push([x(i), y(sum / period)]);
+          });
+          return points;
+        }
+
+        candles.forEach((c, i) => {
+          const xx = x(i);
+          const up = c.close >= c.open;
+          const color = up ? theme.green : theme.red;
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(xx, y(c.high));
+          ctx.lineTo(xx, y(c.low));
+          ctx.stroke();
+          const top = y(Math.max(c.open, c.close));
+          const bodyH = Math.max(2, Math.abs(y(c.open) - y(c.close)));
+          ctx.fillRect(xx - Math.max(2, xStep * 0.32), top, Math.max(4, xStep * 0.64), bodyH);
+          const vh = (c.volume / 760) * volH;
+          ctx.globalAlpha = 0.36;
+          ctx.fillRect(xx - xStep * 0.28, pad.t + priceH + 16 + (volH - vh), xStep * 0.56, vh);
+          ctx.globalAlpha = 1;
+        });
+
+        [
+          { points: ma(30), color: theme.ma30 },
+          { points: ma(60), color: theme.ma60 },
+        ].forEach((line) => {
+          ctx.strokeStyle = line.color;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          line.points.forEach((p, i) => {
+            if (i === 0) ctx.moveTo(p[0], p[1]);
+            else ctx.lineTo(p[0], p[1]);
+          });
+          ctx.stroke();
+        });
+
+        ctx.fillStyle = theme.text;
+        ctx.font = "12px Microsoft YaHei";
+        [max, (max + min) / 2, min].forEach((v) => {
+          ctx.fillText(v.toFixed(2), w - pad.r + 10, y(v) + 4);
+        });
+        ctx.fillStyle = theme.lastBg;
+        ctx.fillRect(w - pad.r + 2, y(candles.at(-1).close) - 11, 48, 22);
+        ctx.fillStyle = theme.lastText;
+        ctx.fillText(candles.at(-1).close.toFixed(2), w - pad.r + 8, y(candles.at(-1).close) + 4);
+      }
+
+      drawChart("chart-a", {
+        bg: "#0b1118",
+        grid: "rgba(143,161,179,.13)",
+        green: "#39c98a",
+        red: "#ef6b73",
+        ma30: "#d8a84e",
+        ma60: "#37b7b0",
+        text: "#9fb0c1",
+        lastBg: "#39c98a",
+        lastText: "#08110d",
+      });
+      drawChart("chart-b", {
+        bg: "rgba(10,10,12,.54)",
+        grid: "rgba(218,189,130,.13)",
+        green: "#68d8a4",
+        red: "#ff7c7c",
+        ma30: "#dcb866",
+        ma60: "#7ecdc4",
+        text: "#d9d1c3",
+        lastBg: "#dcb866",
+        lastText: "#0c0b08",
+      });
+      drawChart("chart-c", {
+        bg: "#f8fafc",
+        grid: "rgba(89,103,120,.18)",
+        green: "#138a60",
+        red: "#bf3e4d",
+        ma30: "#b8892d",
+        ma60: "#237c83",
+        text: "#596778",
+        lastBg: "#101722",
+        lastText: "#ffffff",
+      });
+    </script>
+  </body>
+</html>
